@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites name="jest tests" tests="5" failures="0" errors="0" time="0.873">
+  <testsuite name="undefined" errors="0" failures="0" skipped="0" timestamp="2026-12-03T21:02:48" time="0.705" tests="5">
+    <testcase classname=" refus sans clé et avec une clé invalide" name=" refus sans clé et avec une clé invalide" time="0.073">
+    </testcase>
+    <testcase classname=" CRUD et modification du prix" name=" CRUD et modification du prix" time="0.043">
+    </testcase>
+    <testcase classname=" validation et précision des montants" name=" validation et précision des montants" time="0.032">
+    </testcase>
+    <testcase classname=" documentation et santé" name=" documentation et santé" time="0.034">
+    </testcase>
+    <testcase classname=" erreur SQL sans fuite technique" name=" erreur SQL sans fuite technique" time="0.018">
+    </testcase>
+  </testsuite>
+</testsuites>

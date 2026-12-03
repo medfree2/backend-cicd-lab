@@ -1,0 +1,36 @@
+{
+  "laboratoire": 13,
+  "execution": "https://github.com/medfree2/backend-cicd-lab/actions/runs/47202371622",
+  "commit": "48bc7a023705d2071db068b1361ddda00cf98150",
+  "environnement": "Applications Docker sur un runner Linux GitHub Actions ; navigateur Chromium",
+  "captures": [
+    {
+      "fichier": "lab13-01.jpg",
+      "sha256": "89bb6159a3f913376e8aee0295579613e4e14fa28d04c7f4e43134035eafcae7"
+    },
+    {
+      "fichier": "lab13-02.jpg",
+      "sha256": "1b51007a7d61fee19fbcdb83c990b6ac737de531a9a4479e80f436a2643a75b4"
+    },
+    {
+      "fichier": "lab13-03.jpg",
+      "sha256": "18fcb96bf3124b7cd2f2bc624215af8f141c8f8be87569909d823dea0e65542d"
+    },
+    {
+      "fichier": "lab13-04.jpg",
+      "sha256": "46cc49b86f010491288d9cfac4169bccc4a168986b4130ff6ece62235483578a"
+    },
+    {
+      "fichier": "lab13-05.jpg",
+      "sha256": "561e540b19ca9199c8bd23827f30396062810ef0ddf1ccab3e71aa8127aa2b37"
+    },
+    {
+      "fichier": "lab13-06.jpg",
+      "sha256": "99606e80d665617465e09a919f2e85d1d3a624380f413cb29783c5face7b2a44"
+    },
+    {
+      "fichier": "lab13-07.jpg",
+      "sha256": "9c1b4a4cea47fcefaaad26bceb2d80ac2cd186d1c00c3aca9f266b160d7e75c5"
+    }
+  ]
+}

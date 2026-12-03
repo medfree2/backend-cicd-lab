@@ -62,7 +62,7 @@ Les fichiers peuvent être importés dans Postman avec « Importer ». Les colle
 ## Tests
 
 Java : `mvn -B -f spring-api/pom.xml verify`.  
-Express : `npm ci --prefix express-api`, puis `npm run lint --prefix express-api` et `npm test --prefix express-api`.  
+Express : `npm ci --prefix express-api`, puis `npm run lint --prefix express-api` et `npm run test:junit --prefix express-api`. Jest exécute les tests et produit un rapport XML ainsi qu’un rapport HTML.  
 Laravel : `composer install --working-dir=laravel-api`, copier son `.env.example` vers `.env`, puis depuis `laravel-api`, `php artisan key:generate` et `php artisan test`.
 
 Pour Newman, Node.js 22 est requis sur le poste de lancement. Les API doivent déjà tourner. Sous PowerShell :
@@ -94,7 +94,7 @@ Les volumes sont conservés par `down`. La suppression volontaire du volume de t
 
 Le workflow **Pipeline CI-CD** exécute les tests des trois langages, puis construit et démarre le Compose réel. Il vérifie les endpoints, conserve les rapports, journaux Docker et tailles des images comme artefacts GitHub Actions. La suite Laravel est rejouée sur un service MySQL de test distinct.
 
-Voir les exécutions dans l’onglet Actions. Les preuves de l’exécution livrée et les captures réelles sont dans `docs/` lorsqu’elles ont été rapatriées. Les QCM MLIAEdu ne sont pas passés par ces scripts.
+Les preuves de l’exécution livrée, les rapports et les captures figurent dans `docs/`.
 
 ## Références
 
@@ -106,7 +106,7 @@ Voir les exécutions dans l’onglet Actions. Les preuves de l’exécution livr
 
 ## Pipeline du Lab 13
 
-Trois workflows appelables distincts : `spring-ci.yml`, `express-ci.yml`, `laravel-ci.yml`. Le workflow `pipeline.yml` les appelle en parallèle et exige leur réussite à tous avant le job Docker. Les rapports JUnit, Node.js JUnit et PHPUnit sont conservés même en cas d’échec. ESLint bloque une livraison si le code Express est invalide. Maven, npm et Composer utilisent des caches basés sur leurs fichiers de dépendances.
+Les fichiers YAML contiennent des commentaires expliquant les tests, les caches, les permissions et la publication. Trois workflows appelables distincts : `spring-ci.yml`, `express-ci.yml`, `laravel-ci.yml`. Le workflow `pipeline.yml` les appelle en parallèle et exige leur réussite à tous avant le job Docker. Les rapports JUnit, Jest et PHPUnit sont conservés même en cas d’échec. ESLint bloque une livraison si le code Express est invalide. Maven, npm et Composer utilisent des caches basés sur leurs fichiers de dépendances.
 
 Le job Docker construit les images, les démarre avec MySQL, puis vérifie les trois API. Il publie ensuite quatre images GHCR étiquetées avec le SHA exact du commit : Spring, Express, Laravel PHP-FPM et Laravel nginx. Il arrête les services, récupère les images publiées, les redémarre sans build et rejoue les tests HTTP. Une simple commande `echo` n’est pas présentée comme un déploiement.
 
@@ -122,8 +122,40 @@ Les bonus canary, Trivy et notification Slack sont des prolongements du support,
 
 Le [pipeline complet a réussi](docs/VALIDATION_CICD.md) : trois suites de tests, quatre images publiées dans GHCR et déploiement de démonstration vérifié par HTTP. La démonstration est temporaire sur GitHub Actions.
 
-## Captures d’exécution sous Windows
+Rapports livrés : [JUnit](docs/rapports/junit/TEST-com.example.product.ProductApiTest.xml), [Jest XML](docs/rapports/jest/results.xml), [Jest HTML](docs/rapports/jest/jest-report.html) et [PHPUnit](docs/rapports/phpunit/results.xml).
 
-Les captures des pages GitHub ont été retirées de ce README. Les nouvelles images seront prises par l’utilisateur sur Windows, après exécution des applications, puis intégrées ici après réception. Aucune capture Windows n’est présentée comme déjà disponible.
+## Captures après exécution
 
-Consulter le [guide des six captures](docs/CAPTURES_WINDOWS.md). Les rapports d’exécution déjà vérifiés restent conservés dans les dossiers de preuves techniques.
+Les 7 captures ci-dessous proviennent des applications ou des rapports réellement exécutés, dans Docker sur un runner Linux avec Chromium. Elles ne représentent ni des pages GitHub ni une exécution sous Windows.
+
+[Exécution source](https://github.com/medfree2/backend-cicd-lab/actions/runs/47202371622) · commit `48bc7a023705d2071db068b1361ddda00cf98150` · [provenance et empreintes](docs/preuves-captures/execution.json).
+
+### Spring Boot : consultation après redéploiement GHCR
+
+![Spring Boot : consultation après redéploiement GHCR](docs/captures/lab13-01.jpg)
+
+### Spring Boot : création après redéploiement GHCR
+
+![Spring Boot : création après redéploiement GHCR](docs/captures/lab13-02.jpg)
+
+### Express : consultation après redéploiement GHCR
+
+![Express : consultation après redéploiement GHCR](docs/captures/lab13-03.jpg)
+
+### Express : création après redéploiement GHCR
+
+![Express : création après redéploiement GHCR](docs/captures/lab13-04.jpg)
+
+### Laravel : consultation après redéploiement GHCR
+
+![Laravel : consultation après redéploiement GHCR](docs/captures/lab13-05.jpg)
+
+### Laravel : création après redéploiement GHCR
+
+![Laravel : création après redéploiement GHCR](docs/captures/lab13-06.jpg)
+
+### Jest : rapport HTML des tests exécutés
+
+![Jest : rapport HTML des tests exécutés](docs/captures/lab13-07.jpg)
+
+La reproduction manuelle sous Windows est décrite dans le [guide des captures](docs/CAPTURES_WINDOWS.md).

@@ -1,20 +1,22 @@
-# Validation réelle de la livraison
+# Validation de la livraison CI/CD
 
-Le [pipeline 47118892415](https://github.com/medfree2/backend-cicd-lab/actions/runs/47118892415) a réussi le 3 décembre 2026 pour le commit `938980a2a2392db48c1b231c10a6cafc53907e3d`.
+Le [pipeline livré](https://github.com/medfree2/backend-cicd-lab/actions/runs/47202371622) a réussi le 3 décembre 2026 pour le commit `48bc7a023705d2071db068b1361ddda00cf98150`.
 
-1. Les trois suites passent : Spring 4 tests, Express 5 tests, Laravel 4 tests.
-2. Le job Docker attend ces trois validations et construit les quatre images.
-3. Le script de vérification exécute 18 requêtes sur les API démarrées avec MySQL.
-4. Les images sont publiées dans GHCR avec le SHA du commit comme étiquette.
-5. Les conteneurs sont arrêtés, les images publiées sont téléchargées puis redémarrées sans reconstruction. Les 18 requêtes de vérification réussissent à nouveau.
+| Suite | Résultat | Rapport natif |
+| --- | --- | --- |
+| JUnit / Spring Boot | 4 tests, 0 échec | [XML Surefire](rapports/junit/TEST-com.example.product.ProductApiTest.xml) |
+| Jest / Express | 5 tests, 0 échec | [XML](rapports/jest/results.xml), [HTML](rapports/jest/jest-report.html) |
+| PHPUnit / Laravel | 4 tests, 14 assertions, 0 échec | [XML](rapports/phpunit/results.xml) |
+
+Les trois suites doivent réussir avant la construction Docker. Les workflows YAML commentent les caches, les permissions, les rapports et les conditions de publication. Après construction, 18 requêtes HTTP vérifient les API démarrées avec MySQL. Les quatre images sont ensuite publiées sur GHCR, téléchargées, redémarrées sans construction et vérifiées à nouveau par 18 requêtes HTTP.
 
 | Image publiée | Étiquette |
 | --- | --- |
-| `ghcr.io/medfree2/backend-cicd-lab/spring` | `938980a2a2392db48c1b231c10a6cafc53907e3d` |
+| `ghcr.io/medfree2/backend-cicd-lab/spring` | `48bc7a023705d2071db068b1361ddda00cf98150` |
 | `ghcr.io/medfree2/backend-cicd-lab/express` | même SHA |
 | `ghcr.io/medfree2/backend-cicd-lab/laravel-php` | même SHA |
 | `ghcr.io/medfree2/backend-cicd-lab/laravel-nginx` | même SHA |
 
-Les preuves détaillées figurent dans [livraison](livraison), avec l’état des conteneurs, les images et les réponses HTTP.
+Les [preuves de livraison](livraison) contiennent les réponses HTTP, l’état des conteneurs et les références d’images. Les [captures du README](../README.md#captures-après-exécution) montrent les interfaces après redéploiement ainsi que le rapport Jest.
 
-La démonstration fonctionne sur le runner GitHub Actions puis est supprimée en fin de job. Ce résultat ne constitue pas un hébergement permanent accessible sur Internet. Aucun message Slack ni courriel n’a été envoyé.
+La démonstration fonctionne sur le runner puis est supprimée. Elle ne constitue pas un hébergement permanent. Les secrets aléatoires restent locaux à l’exécution.

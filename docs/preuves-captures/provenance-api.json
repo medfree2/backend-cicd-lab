@@ -1,0 +1,58 @@
+[
+  {
+    "file": "lab13-01.jpg",
+    "url": "http://localhost:8080/swagger-ui/index.html#/product-controller/all",
+    "captured_at": "2026-12-03T21:12:23.830Z",
+    "browser": "Chromium",
+    "environment": "Docker et GitHub Actions",
+    "commit": "48bc7a023705d2071db068b1361ddda00cf98150"
+  },
+  {
+    "file": "lab13-02.jpg",
+    "url": "http://localhost:8080/swagger-ui/index.html#/product-controller/create",
+    "captured_at": "2026-12-03T21:12:24.552Z",
+    "browser": "Chromium",
+    "environment": "Docker et GitHub Actions",
+    "commit": "48bc7a023705d2071db068b1361ddda00cf98150"
+  },
+  {
+    "file": "lab13-03.jpg",
+    "url": "http://localhost:3000/api-docs/#/Produits/get_api_products",
+    "captured_at": "2026-12-03T21:12:25.647Z",
+    "browser": "Chromium",
+    "environment": "Docker et GitHub Actions",
+    "commit": "48bc7a023705d2071db068b1361ddda00cf98150"
+  },
+  {
+    "file": "lab13-04.jpg",
+    "url": "http://localhost:3000/api-docs/#/Produits/post_api_products",
+    "captured_at": "2026-12-03T21:12:26.371Z",
+    "browser": "Chromium",
+    "environment": "Docker et GitHub Actions",
+    "commit": "48bc7a023705d2071db068b1361ddda00cf98150"
+  },
+  {
+    "file": "lab13-05.jpg",
+    "url": "http://localhost:8000/api/documentation#/default/d97d1c3727cbac49708b85f7d11f7d58",
+    "captured_at": "2026-12-03T21:12:27.583Z",
+    "browser": "Chromium",
+    "environment": "Docker et GitHub Actions",
+    "commit": "48bc7a023705d2071db068b1361ddda00cf98150"
+  },
+  {
+    "file": "lab13-06.jpg",
+    "url": "http://localhost:8000/api/documentation#/default/785644b7d7dd38af4b51dafd0fbc1b6d",
+    "captured_at": "2026-12-03T21:12:28.315Z",
+    "browser": "Chromium",
+    "environment": "Docker et GitHub Actions",
+    "commit": "48bc7a023705d2071db068b1361ddda00cf98150"
+  },
+  {
+    "file": "lab13-07.jpg",
+    "url": "http://127.0.0.1:8765/jest/jest-report.html",
+    "captured_at": "2026-12-03T21:12:28.577Z",
+    "browser": "Chromium",
+    "environment": "Docker et GitHub Actions",
+    "commit": "48bc7a023705d2071db068b1361ddda00cf98150"
+  }
+]

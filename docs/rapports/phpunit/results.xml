@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuites>
+  <testsuite name="/home/runner/work/backend-cicd-lab/backend-cicd-lab/laravel-api/phpunit.xml" tests="4" assertions="14" errors="0" failures="0" skipped="0" time="0.285461">
+    <testsuite name="Feature" tests="4" assertions="14" errors="0" failures="0" skipped="0" time="0.285461">
+      <testsuite name="Tests\Feature\ProductApiTest" file="/home/runner/work/backend-cicd-lab/backend-cicd-lab/laravel-api/tests/Feature/ProductApiTest.php" tests="4" assertions="14" errors="0" failures="0" skipped="0" time="0.285461">
+        <testcase name="test_authentication_required" file="/home/runner/work/backend-cicd-lab/backend-cicd-lab/laravel-api/tests/Feature/ProductApiTest.php" line="23" class="Tests\Feature\ProductApiTest" classname="Tests.Feature.ProductApiTest" assertions="1" time="0.196529"/>
+        <testcase name="test_crud_and_price" file="/home/runner/work/backend-cicd-lab/backend-cicd-lab/laravel-api/tests/Feature/ProductApiTest.php" line="28" class="Tests\Feature\ProductApiTest" classname="Tests.Feature.ProductApiTest" assertions="8" time="0.033263"/>
+        <testcase name="test_invalid_payload" file="/home/runner/work/backend-cicd-lab/backend-cicd-lab/laravel-api/tests/Feature/ProductApiTest.php" line="38" class="Tests\Feature\ProductApiTest" classname="Tests.Feature.ProductApiTest" assertions="2" time="0.011929"/>
+        <testcase name="test_health_and_documentation_generation" file="/home/runner/work/backend-cicd-lab/backend-cicd-lab/laravel-api/tests/Feature/ProductApiTest.php" line="44" class="Tests\Feature\ProductApiTest" classname="Tests.Feature.ProductApiTest" assertions="3" time="0.043741"/>
+      </testsuite>
+    </testsuite>
+  </testsuite>
+</testsuites>
