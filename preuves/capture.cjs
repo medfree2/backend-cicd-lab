@@ -38,6 +38,9 @@ async function api(browser){
  for(const [name,url] of stacks){
   const page=await context.newPage();await page.goto(url,{waitUntil:'domcontentloaded'});
   await page.locator('.swagger-ui').first().waitFor({timeout:60000});
+  // L5-Swagger replie aussi les groupes d’opérations au chargement.
+  await page.locator('.opblock-tag').first().waitFor({timeout:60000});
+  for(const tag of await page.locator('.opblock-tag[data-is-open="false"]').all())await tag.click();
   for(const method of ['get','post']){
    const operation=page.locator('.opblock-'+method).filter({has:page.locator('.opblock-summary-path[data-path="/api/products"]')}).first();
    await operation.locator('.opblock-summary').click();
