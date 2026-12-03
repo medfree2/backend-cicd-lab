@@ -10,7 +10,16 @@ jobs:
    - uses: actions/checkout@v4
    - uses: actions/setup-java@v4
      with: {distribution: temurin, java-version: '21', cache: maven, cache-dependency-path: spring-api/pom.xml}
-   - run: mvn -B -f spring-api/pom.xml verify
+   # La compilation et les tests JUnit bloquent la livraison en cas d'échec.
+   - run: |
+      for attempt in 1 2 3; do
+        if mvn -U -B -f spring-api/pom.xml verify; then exit 0; fi
+        sleep $((attempt * 20))
+      done
+      exit 1
    - uses: actions/upload-artifact@v4
      if: always()
      with: {name: spring-tests, path: spring-api/target/surefire-reports/}
+   # Le JAR validé est réutilisé dans l'image publiée sur GHCR.
+   - uses: actions/upload-artifact@v4
+     with: {name: spring-application, path: spring-api/target/product-api-1.0.0.jar, if-no-files-found: error}

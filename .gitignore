@@ -13,3 +13,6 @@ results/raw/
 results/reports/
 *.log
 __pycache__/
+
+express-api/results/
+express-api/results.xml

@@ -1,4 +1,4 @@
-const {test}=require('node:test');const assert=require('node:assert/strict');const request=require('supertest');const {createApp}=require('../src/app');
+const {test}=require('@jest/globals');const assert=require('node:assert/strict');const request=require('supertest');const {createApp}=require('../src/app');
 const key='testing-only-key';
 function fixture(){let next=1;const rows=new Map();const db={query:async(sql)=>sql==='SELECT 1'?[[{ok:1}]]:[[...rows.values()]],execute:async(sql,args)=>{if(sql.startsWith('INSERT')){const id=next++;rows.set(id,{id,name:args[0],price:args[1]});return [{insertId:id}];}const id=Number(args.at(-1));if(sql.startsWith('SELECT'))return [[...(rows.has(id)?[rows.get(id)]:[])]];if(sql.startsWith('DELETE')){rows.delete(id);return [{}];}if(sql.includes('name=?,price=?'))rows.set(id,{id,name:args[0],price:args[1]});else rows.get(id).price=args[0];return [{}];}};return {app:createApp(db,key),rows};}
 const auth=r=>r.set('Authorization','Bearer '+key);

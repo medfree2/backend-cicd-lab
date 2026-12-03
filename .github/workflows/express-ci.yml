@@ -12,7 +12,11 @@ jobs:
      with: {node-version: '22', cache: npm, cache-dependency-path: express-api/package-lock.json}
    - run: npm ci --prefix express-api
    - run: npm run lint --prefix express-api
+   # Jest produit le rapport JUnit XML et le rapport HTML à partir des mêmes tests.
    - run: npm run test:junit --prefix express-api
    - uses: actions/upload-artifact@v4
      if: always()
      with: {name: express-tests, path: express-api/results.xml}
+   - uses: actions/upload-artifact@v4
+     if: always()
+     with: {name: jest-report, path: express-api/results/jest-report.html, if-no-files-found: error}

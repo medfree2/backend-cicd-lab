@@ -5,6 +5,7 @@ on:
   paths-ignore: ['docs/**', 'README.md', 'results/**']
  pull_request:
  workflow_dispatch:
+# Aucun droit d’écriture global : la publication est limitée au job Docker.
 permissions:
  contents: read
 concurrency:
@@ -18,6 +19,7 @@ jobs:
  laravel:
   uses: ./.github/workflows/laravel-ci.yml
  docker:
+  # Les trois suites doivent réussir avant de construire ou publier une image.
   needs: [spring, express, laravel]
   if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
   runs-on: ubuntu-latest
@@ -27,6 +29,13 @@ jobs:
   timeout-minutes: 35
   steps:
    - uses: actions/checkout@v4
+   - uses: actions/setup-node@v4
+     with: {node-version: '22'}
+   # Les artefacts appartiennent au même workflow et au même commit validé.
+   - uses: actions/download-artifact@v4
+     with: {name: spring-application, path: spring-api/target}
+   - uses: actions/download-artifact@v4
+     with: {name: jest-report, path: results/reports/jest}
    - uses: docker/setup-buildx-action@v3
    - uses: docker/login-action@v3
      with:
@@ -36,6 +45,7 @@ jobs:
    - name: Préparer la démonstration isolée
      run: |
       python3 scripts/setup.py
+      echo "SPRING_BUILD_TARGET=prebuilt" >> "$GITHUB_ENV"
       echo "IMAGE_PREFIX=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_ENV"
       echo "IMAGE_TAG=${GITHUB_SHA}" >> "$GITHUB_ENV"
    - name: Construire et contrôler les quatre images
@@ -46,6 +56,7 @@ jobs:
       source .env
       set +a
       python3 scripts/smoke.py
+   # Chaque image porte le SHA exact ; aucun tag mutable latest n’est requis.
    - name: Publier sur GHCR après validation
      run: docker compose push
    - name: Redéployer les images publiées dans un environnement de démonstration
@@ -60,6 +71,12 @@ jobs:
       docker compose ps > results/deployment.txt
       docker image ls > results/images.txt
       docker compose images --format json > results/images-manifest.json
+   - run: bash preuves/installer-navigateur.sh
+   # Captures des interfaces réellement redéployées depuis les images GHCR.
+   - name: Capturer les API et le rapport Jest apres redeploiement
+     run: |
+      set -a; source .env; set +a
+      LAB_NUMBER=13 node preuves/capture.cjs api
    - name: Conserver les diagnostics
      if: always()
      run: |
