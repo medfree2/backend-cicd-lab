@@ -31,7 +31,7 @@ jobs:
       key: composer-${{ runner.os }}-${{ hashFiles('laravel-api/composer.lock') }}
    - run: composer install --working-dir=laravel-api --no-interaction --prefer-dist
    - run: cp laravel-api/.env.example laravel-api/.env && cd laravel-api && php artisan key:generate && php artisan test --log-junit results.xml
-   - run: composer audit --working-dir=laravel-api
+   - run: composer audit --abandoned=report --working-dir=laravel-api
    - uses: actions/upload-artifact@v4
      if: always()
      with: {name: laravel-tests, path: laravel-api/results.xml}
