@@ -1,0 +1,67 @@
+name: backend-lab
+x-api-environment: &api-env
+ DB_HOST: mysql
+ DB_PORT: 3306
+ DB_DATABASE: products_db
+ DB_USERNAME: lab_user
+ DB_PASSWORD: ${DB_PASSWORD:?Exécuter scripts/setup.py}
+ API_KEY: ${API_KEY:?Exécuter scripts/setup.py}
+services:
+ mysql:
+  image: mysql:8.4
+  environment:
+   MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Exécuter scripts/setup.py}
+   MYSQL_DATABASE: products_db
+   MYSQL_USER: lab_user
+   MYSQL_PASSWORD: ${DB_PASSWORD:?Exécuter scripts/setup.py}
+  volumes:
+   - mysql-data:/var/lib/mysql
+   - ./sql/init.sql:/docker-entrypoint-initdb.d/01-products.sql:ro
+  healthcheck:
+   test: [CMD-SHELL, 'mysqladmin ping -h 127.0.0.1 --silent']
+   interval: 5s
+   timeout: 5s
+   retries: 30
+  mem_limit: 768m
+ spring-api:
+  build: ./spring-api
+  image: ${IMAGE_PREFIX:-backend-lab}/spring:${IMAGE_TAG:-local}
+  environment:
+   <<: *api-env
+   DB_URL: jdbc:mysql://mysql:3306/products_db
+  ports: ['127.0.0.1:8080:8080']
+  depends_on: {mysql: {condition: service_healthy}}
+  mem_limit: 512m
+  cpus: 0.5
+ express-api:
+  build: ./express-api
+  image: ${IMAGE_PREFIX:-backend-lab}/express:${IMAGE_TAG:-local}
+  environment: *api-env
+  ports: ['127.0.0.1:3000:3000']
+  depends_on: {mysql: {condition: service_healthy}}
+  mem_limit: 512m
+  cpus: 0.5
+ laravel-php:
+  build: {context: ./laravel-api, target: php}
+  image: ${IMAGE_PREFIX:-backend-lab}/laravel-php:${IMAGE_TAG:-local}
+  environment:
+   <<: *api-env
+   APP_KEY: ${APP_KEY:?Exécuter scripts/setup.py}
+   APP_ENV: production
+   APP_DEBUG: 'false'
+   APP_URL: http://localhost:8000
+   CACHE_STORE: file
+   SESSION_DRIVER: file
+   LOG_CHANNEL: stderr
+  depends_on: {mysql: {condition: service_healthy}}
+  mem_limit: 448m
+  cpus: 0.5
+ laravel-api:
+  build: {context: ./laravel-api, target: nginx}
+  image: ${IMAGE_PREFIX:-backend-lab}/laravel-nginx:${IMAGE_TAG:-local}
+  ports: ['127.0.0.1:8000:80']
+  depends_on: {laravel-php: {condition: service_started}}
+  mem_limit: 64m
+  cpus: 0.1
+volumes:
+ mysql-data:

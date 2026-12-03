@@ -1,0 +1,14 @@
+version: 2
+updates:
+  - package-ecosystem: maven
+    directory: /spring-api
+    schedule: {interval: weekly}
+  - package-ecosystem: npm
+    directory: /express-api
+    schedule: {interval: weekly}
+  - package-ecosystem: composer
+    directory: /laravel-api
+    schedule: {interval: weekly}
+  - package-ecosystem: github-actions
+    directory: /
+    schedule: {interval: weekly}
