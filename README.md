@@ -1,8 +1,5 @@
 # Lab 13 — Pipeline CI/CD avec GitHub Actions
 
-**Mohammed Noureddine**  
-Master Professionnel d’Université – Intelligence Artificielle, Ingénierie des Données et Développement Web/Mobile (IAIDDWM).
-
 ## Objectif
 
 Trois API produit fonctionnellement comparables : Java 21 / Spring Boot 3.5 / JPA, Node.js 22 / Express 5 / mysql2, PHP 8.4 / Laravel 12 / Eloquent. Les trois utilisent MySQL 8.4, la même table et les mêmes données. L’historique des projets précédents est expliqué dans [PROVENANCE.md](docs/PROVENANCE.md).
