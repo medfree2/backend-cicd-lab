@@ -1,0 +1,13 @@
+IMAGE                                                                                      ID             DISK USAGE   CONTENT SIZE   EXTRA
+ghcr.io/dependabot/dependabot-updater-core:latest                                          b2d988a0d270       1.27GB          340MB        
+ghcr.io/github/gh-aw-firewall/agent:latest                                                 fef2443688fc       1.47GB          372MB        
+ghcr.io/github/gh-aw-firewall/api-proxy:latest                                             3293e5813a4e        532MB          129MB        
+ghcr.io/github/gh-aw-firewall/squid:latest                                                 ccc189ace632       85.1MB         24.7MB        
+ghcr.io/github/gh-aw-mcpg:latest                                                           3f6567e6db31        270MB         81.5MB        
+ghcr.io/github/github-mcp-server:latest                                                    f8ee4dedc7d5         73MB         17.9MB        
+ghcr.io/medfree2/backend-cicd-lab/express:938980a2a2392db48c1b231c10a6cafc53907e3d         fe9f02b3dab2        289MB         69.5MB   U    
+ghcr.io/medfree2/backend-cicd-lab/laravel-nginx:938980a2a2392db48c1b231c10a6cafc53907e3d   0a5e885af6d9        102MB         28.8MB   U    
+ghcr.io/medfree2/backend-cicd-lab/laravel-php:938980a2a2392db48c1b231c10a6cafc53907e3d     2e522a66b591        225MB         52.7MB   U    
+ghcr.io/medfree2/backend-cicd-lab/spring:938980a2a2392db48c1b231c10a6cafc53907e3d          d37be19f4f31        409MB          130MB   U    
+moby/buildkit:buildx-stable-1                                                              baf6138eb8c3        366MB          115MB   U    
+mysql:8.4                                                                                  dda33f32f0a2        1.1GB          247MB   U    

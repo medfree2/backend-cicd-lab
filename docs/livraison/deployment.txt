@@ -1,0 +1,6 @@
+NAME                        IMAGE                                                                                      COMMAND                  SERVICE       CREATED          STATUS                    PORTS
+backend-lab-express-api-1   ghcr.io/medfree2/backend-cicd-lab/express:938980a2a2392db48c1b231c10a6cafc53907e3d         "docker-entrypoint.s…"   express-api   29 seconds ago   Up 22 seconds (healthy)   127.0.0.1:3000->3000/tcp
+backend-lab-laravel-api-1   ghcr.io/medfree2/backend-cicd-lab/laravel-nginx:938980a2a2392db48c1b231c10a6cafc53907e3d   "/docker-entrypoint.…"   laravel-api   29 seconds ago   Up 22 seconds (healthy)   127.0.0.1:8000->80/tcp
+backend-lab-laravel-php-1   ghcr.io/medfree2/backend-cicd-lab/laravel-php:938980a2a2392db48c1b231c10a6cafc53907e3d     "docker-php-entrypoi…"   laravel-php   29 seconds ago   Up 22 seconds             9000/tcp
+backend-lab-mysql-1         mysql:8.4                                                                                  "docker-entrypoint.s…"   mysql         29 seconds ago   Up 28 seconds (healthy)   3306/tcp, 33060/tcp
+backend-lab-spring-api-1    ghcr.io/medfree2/backend-cicd-lab/spring:938980a2a2392db48c1b231c10a6cafc53907e3d          "java -XX:MaxRAMPerc…"   spring-api    29 seconds ago   Up 22 seconds (healthy)   127.0.0.1:8080->8080/tcp

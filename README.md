@@ -118,6 +118,10 @@ Les bonus canary, Trivy et notification Slack sont des prolongements du support,
 
 [Consignes du Lab 13](https://mliaedu.toubkalit.com/student/courses/53/labs/514).
 
+## Livraison vérifiée
+
+Le [pipeline complet a réussi](docs/VALIDATION_CICD.md) : trois suites de tests, quatre images publiées dans GHCR et déploiement de démonstration vérifié par HTTP. La démonstration est temporaire sur GitHub Actions.
+
 ## Captures d’écran réelles
 
 Ces captures proviennent du navigateur et montrent les fichiers du dépôt et les étapes réellement exécutées. Une étape réussie ne signifie pas que toute la chaîne est terminée.

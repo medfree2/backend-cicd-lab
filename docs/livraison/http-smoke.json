@@ -1,0 +1,179 @@
+[
+  {
+    "api": "spring",
+    "method": "GET",
+    "path": "/api/health",
+    "status": 200,
+    "response": {
+      "status": "ok"
+    }
+  },
+  {
+    "api": "spring",
+    "method": "POST",
+    "path": "/api/products",
+    "status": 201,
+    "response": {
+      "id": 7,
+      "name": "Vérification HTTP",
+      "price": 12.34
+    }
+  },
+  {
+    "api": "spring",
+    "method": "GET",
+    "path": "/api/products/7",
+    "status": 200,
+    "response": {
+      "id": 7,
+      "name": "Vérification HTTP",
+      "price": 12.34
+    }
+  },
+  {
+    "api": "spring",
+    "method": "PATCH",
+    "path": "/api/products/7/price",
+    "status": 200,
+    "response": {
+      "id": 7,
+      "name": "Vérification HTTP",
+      "price": 20
+    }
+  },
+  {
+    "api": "spring",
+    "method": "DELETE",
+    "path": "/api/products/7",
+    "status": 204,
+    "response": null
+  },
+  {
+    "api": "spring",
+    "method": "GET",
+    "path": "/api/products/7",
+    "status": 404,
+    "response": {
+      "timestamp": "2026-12-03T14:12:49.878+00:00",
+      "status": 404,
+      "error": "Not Found",
+      "path": "/api/products/7"
+    }
+  },
+  {
+    "api": "express",
+    "method": "GET",
+    "path": "/api/health",
+    "status": 200,
+    "response": {
+      "status": "ok"
+    }
+  },
+  {
+    "api": "express",
+    "method": "POST",
+    "path": "/api/products",
+    "status": 201,
+    "response": {
+      "id": 8,
+      "name": "Vérification HTTP",
+      "price": 12.34
+    }
+  },
+  {
+    "api": "express",
+    "method": "GET",
+    "path": "/api/products/8",
+    "status": 200,
+    "response": {
+      "id": 8,
+      "name": "Vérification HTTP",
+      "price": 12.34
+    }
+  },
+  {
+    "api": "express",
+    "method": "PATCH",
+    "path": "/api/products/8/price",
+    "status": 200,
+    "response": {
+      "id": 8,
+      "name": "Vérification HTTP",
+      "price": 20
+    }
+  },
+  {
+    "api": "express",
+    "method": "DELETE",
+    "path": "/api/products/8",
+    "status": 204,
+    "response": null
+  },
+  {
+    "api": "express",
+    "method": "GET",
+    "path": "/api/products/8",
+    "status": 404,
+    "response": {
+      "message": "Produit introuvable"
+    }
+  },
+  {
+    "api": "laravel",
+    "method": "GET",
+    "path": "/api/health",
+    "status": 200,
+    "response": {
+      "status": "ok"
+    }
+  },
+  {
+    "api": "laravel",
+    "method": "POST",
+    "path": "/api/products",
+    "status": 201,
+    "response": {
+      "name": "Vérification HTTP",
+      "price": 12.34,
+      "id": 9
+    }
+  },
+  {
+    "api": "laravel",
+    "method": "GET",
+    "path": "/api/products/9",
+    "status": 200,
+    "response": {
+      "id": 9,
+      "name": "Vérification HTTP",
+      "price": 12.34
+    }
+  },
+  {
+    "api": "laravel",
+    "method": "PATCH",
+    "path": "/api/products/9/price",
+    "status": 200,
+    "response": {
+      "id": 9,
+      "name": "Vérification HTTP",
+      "price": 20
+    }
+  },
+  {
+    "api": "laravel",
+    "method": "DELETE",
+    "path": "/api/products/9",
+    "status": 204,
+    "response": null
+  },
+  {
+    "api": "laravel",
+    "method": "GET",
+    "path": "/api/products/9",
+    "status": 404,
+    "response": {
+      "message": "No query results for model [App\\Models\\Product] 9"
+    }
+  }
+]
