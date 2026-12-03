@@ -146,3 +146,6 @@ Ces captures proviennent du navigateur et montrent les fichiers du dépôt et le
 
 ![Tests Laravel exécutés sur GitHub Actions](docs/captures/lab13-05.jpg)
 
+### 6. Pipeline complet et déploiement de démonstration réussis
+
+![Pipeline complet et déploiement de démonstration réussis](docs/captures/lab13-06.jpg)
