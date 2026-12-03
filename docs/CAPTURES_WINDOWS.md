@@ -12,3 +12,5 @@ Lancer les commandes de démarrage du README depuis le dossier du projet. Exécu
 | `lab13-06.png` | **Redémarrage vérifié** : PowerShell : arrêt, redémarrage sans reconstruction et résultat du script HTTP |
 
 Utiliser `Windows + Maj + S` et enregistrer les images en PNG. Envoyer les six fichiers dans le chat pour les intégrer dans `docs/captures/` et les afficher directement dans le README. Les captures de code ou de pages GitHub ne remplacent pas ces écrans d’exécution.
+
+Dans Swagger, le bloc cURL généré peut contenir la clé Bearer même lorsque la fenêtre d’autorisation est fermée. Cadrer uniquement le code HTTP et le corps de réponse ; exclure le bloc cURL et les en-têtes d’authentification.
