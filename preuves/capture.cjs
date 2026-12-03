@@ -37,7 +37,7 @@ async function api(browser){
  let index=1;
  for(const [name,url] of stacks){
   const page=await context.newPage();await page.goto(url,{waitUntil:'domcontentloaded'});
-  await page.locator('.swagger-ui').waitFor({timeout:60000});
+  await page.locator('.swagger-ui').first().waitFor({timeout:60000});
   for(const method of ['get','post']){
    const operation=page.locator('.opblock-'+method).filter({has:page.locator('.opblock-summary-path[data-path="/api/products"]')}).first();
    await operation.locator('.opblock-summary').click();
@@ -66,7 +66,7 @@ async function jmeter(browser){
  for(const [i,scenario] of ['read','crud'].entries()){
   await page.goto(`http://127.0.0.1:8765/${framework}-${scenario}/index.html`);
   await page.getByText('Statistics',{exact:true}).first().waitFor({timeout:30000});
-  await page.locator('#statisticsTable').waitFor({timeout:30000});
+  await page.locator('#statisticsTable tbody tr').first().waitFor({timeout:30000});
   await shot(page,String(offset+i+1).padStart(2,'0'));
  }
 }
