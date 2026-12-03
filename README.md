@@ -120,3 +120,28 @@ La démonstration tourne sur le runner GitHub Actions et est supprimée après l
 Les bonus canary, Trivy et notification Slack sont des prolongements du support, non requis par la grille. Aucun message Slack n’est envoyé. Dependabot est configuré pour Maven, npm, Composer et GitHub Actions.
 
 [Consignes du Lab 13](https://mliaedu.toubkalit.com/student/courses/53/labs/514).
+
+## Captures d’écran réelles
+
+Ces captures proviennent du navigateur et montrent les fichiers du dépôt et les étapes réellement exécutées. Une étape réussie ne signifie pas que toute la chaîne est terminée.
+
+### 1. Présentation du projet
+
+![Présentation du projet](docs/captures/lab13-01.jpg)
+
+### 2. Configuration Docker Compose
+
+![Configuration Docker Compose](docs/captures/lab13-02.jpg)
+
+### 3. Contrat OpenAPI
+
+![Contrat OpenAPI](docs/captures/lab13-03.jpg)
+
+### 4. Pipeline de livraison
+
+![Pipeline de livraison](docs/captures/lab13-04.jpg)
+
+### 5. Tests Laravel exécutés sur GitHub Actions
+
+![Tests Laravel exécutés sur GitHub Actions](docs/captures/lab13-05.jpg)
+
