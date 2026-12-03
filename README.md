@@ -122,30 +122,8 @@ Les bonus canary, Trivy et notification Slack sont des prolongements du support,
 
 Le [pipeline complet a réussi](docs/VALIDATION_CICD.md) : trois suites de tests, quatre images publiées dans GHCR et déploiement de démonstration vérifié par HTTP. La démonstration est temporaire sur GitHub Actions.
 
-## Captures d’écran réelles
+## Captures d’exécution sous Windows
 
-Ces captures proviennent du navigateur et montrent les fichiers du dépôt et les étapes réellement exécutées. Une étape réussie ne signifie pas que toute la chaîne est terminée.
+Les captures des pages GitHub ont été retirées de ce README. Les nouvelles images seront prises par l’utilisateur sur Windows, après exécution des applications, puis intégrées ici après réception. Aucune capture Windows n’est présentée comme déjà disponible.
 
-### 1. Présentation du projet
-
-![Présentation du projet](docs/captures/lab13-01.jpg)
-
-### 2. Configuration Docker Compose
-
-![Configuration Docker Compose](docs/captures/lab13-02.jpg)
-
-### 3. Contrat OpenAPI
-
-![Contrat OpenAPI](docs/captures/lab13-03.jpg)
-
-### 4. Pipeline de livraison
-
-![Pipeline de livraison](docs/captures/lab13-04.jpg)
-
-### 5. Tests Laravel exécutés sur GitHub Actions
-
-![Tests Laravel exécutés sur GitHub Actions](docs/captures/lab13-05.jpg)
-
-### 6. Pipeline complet et déploiement de démonstration réussis
-
-![Pipeline complet et déploiement de démonstration réussis](docs/captures/lab13-06.jpg)
+Consulter le [guide des six captures](docs/CAPTURES_WINDOWS.md). Les rapports d’exécution déjà vérifiés restent conservés dans les dossiers de preuves techniques.
