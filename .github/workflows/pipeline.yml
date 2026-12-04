@@ -56,6 +56,7 @@ jobs:
       source .env
       set +a
       python3 scripts/smoke.py
+      python3 verification/contrat_http.py
    # Chaque image porte le SHA exact ; aucun tag mutable latest n’est requis.
    - name: Publier sur GHCR après validation
      run: docker compose push
@@ -68,6 +69,7 @@ jobs:
       source .env
       set +a
       python3 scripts/smoke.py
+      python3 verification/contrat_http.py
       docker compose ps > results/deployment.txt
       docker image ls > results/images.txt
       docker compose images --format json > results/images-manifest.json

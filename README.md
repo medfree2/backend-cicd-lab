@@ -1,5 +1,9 @@
 # Lab 13 — Pipeline CI/CD avec GitHub Actions
 
+## Rapport et vérification du contrat
+
+Le [rapport complet de ce laboratoire](RAPPORT.md) explique les choix, les preuves d’exécution et les limites. La [suite HTTP complémentaire](verification/contrat_http.py) vérifie **54 contrôles** sur les trois API démarrées avec MySQL : accès refusés, validation, prix zéro, précision, relecture, PATCH, PUT et suppression. Les rapports JSON/XML sont conservés dans les artefacts de validation, sous `results/contracts/`. Son état est lié au commit exécuté ; un script ajouté n’est pas une preuve de réussite.
+
 ## Objectif
 
 Trois API produit fonctionnellement comparables : Java 21 / Spring Boot 3.5 / JPA, Node.js 22 / Express 5 / mysql2, PHP 8.4 / Laravel 12 / Eloquent. Les trois utilisent MySQL 8.4, la même table et les mêmes données. L’historique des projets précédents est expliqué dans [PROVENANCE.md](docs/PROVENANCE.md).
@@ -98,7 +102,7 @@ Les preuves de l’exécution livrée, les rapports et les captures figurent dan
 
 ## Références
 
-- [Consignes du Lab 11](https://mliaedu.toubkalit.com/student/courses/53/labs/512)
+- [Consignes du Lab 13](https://mliaedu.toubkalit.com/student/courses/53/labs/514)
 - [Springdoc](https://springdoc.org/)
 - [L5-Swagger](https://github.com/DarkaOnLine/L5-Swagger)
 - [Démarrage et santé Docker Compose](https://docs.docker.com/compose/how-tos/startup-order/)
