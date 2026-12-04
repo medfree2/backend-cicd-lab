@@ -126,7 +126,7 @@ Rapports livrés : [JUnit](docs/rapports/junit/TEST-com.example.product.ProductA
 
 ## Captures après exécution
 
-Les 7 captures ci-dessous proviennent des applications ou des rapports réellement exécutés, dans Docker sur un runner Linux avec Chromium. Elles ne représentent ni des pages GitHub ni une exécution sous Windows.
+Les 7 captures ci-dessous proviennent des applications ou des rapports réellement exécutés, dans Docker sur un runner Linux avec Chromium.
 
 [Exécution source](https://github.com/medfree2/backend-cicd-lab/actions/runs/47202371622) · commit `48bc7a023705d2071db068b1361ddda00cf98150` · [provenance et empreintes](docs/preuves-captures/execution.json).
 
@@ -158,4 +158,3 @@ Les 7 captures ci-dessous proviennent des applications ou des rapports réelleme
 
 ![Jest : rapport HTML des tests exécutés](docs/captures/lab13-07.jpg)
 
-La reproduction manuelle sous Windows est décrite dans le [guide des captures](docs/CAPTURES_WINDOWS.md).
