@@ -1,132 +1,155 @@
-# Lab 13 — Pipeline CI/CD avec GitHub Actions
+# LAB 13 — Pipeline CI/CD pour trois API backend
 
-## Rapport et vérification du contrat
+Ce laboratoire livre un pipeline GitHub Actions qui teste **Spring Boot, Express.js et Laravel**, construit quatre images Docker, les publie sur **GHCR**, puis vérifie leur redéploiement. Les workflows YAML, les rapports natifs et les captures d’exécution sont inclus.
 
-Le [rapport complet de ce laboratoire](RAPPORT.md) explique les choix, les preuves d’exécution et les limites. La [suite HTTP complémentaire](verification/contrat_http.py) vérifie **54 contrôles** sur les trois API démarrées avec MySQL : accès refusés, validation, prix zéro, précision, relecture, PATCH, PUT et suppression. Les rapports JSON/XML sont conservés dans les artefacts de validation, sous `results/contracts/`. **Résultat exécuté : 54 contrôles réussis, aucun échec.** [Rapport JSON](docs/verification-http/resultats.json) · [Rapport XML](docs/verification-http/contrat-http.xml) · [Provenance](docs/verification-http/EXECUTION.md).
+## 1. Prérequis, configuration et lancement
 
-## Objectif
-
-Trois API produit fonctionnellement comparables : Java 21 / Spring Boot 3.5 / JPA, Node.js 22 / Express 5 / mysql2, PHP 8.4 / Laravel 12 / Eloquent. Les trois utilisent MySQL 8.4, la même table et les mêmes données. L’historique des projets précédents est expliqué dans [PROVENANCE.md](docs/PROVENANCE.md).
-
-## Démarrage sous Windows
-
-Installer Docker Desktop avec Docker Compose, Git et Python 3. La virtualisation matérielle doit être active pour Docker Desktop. Les trois runtimes n’ont pas besoin d’être installés sur Windows lorsqu’on utilise les conteneurs.
-
-Dans PowerShell :
+Prérequis : Git, Python 3, Docker Desktop avec Compose et virtualisation active. Node.js 22 est nécessaire pour les outils Newman locaux. Les tests hors Docker nécessitent aussi Java 21/Maven et PHP 8.4/Composer.
 
 ```powershell
 git clone https://github.com/medfree2/backend-cicd-lab.git
 cd backend-cicd-lab
 python scripts/setup.py
+docker compose config --quiet
 docker compose up -d --build --wait --wait-timeout 240
 docker compose ps
 ```
 
-Le script crée `.env` avec des valeurs aléatoires pour la base, la clé API et APP_KEY. Il refuse d’écraser un fichier existant et n’affiche pas les secrets. MySQL n’est pas exposé sur un port hôte. Les API écoutent uniquement sur l’interface locale.
+Le script crée le fichier local `.env` avec les paramètres MySQL, `API_KEY` et `APP_KEY`, sans les afficher. Un fichier existant est conservé. Les API utilisent les ports locaux **8080, 3000 et 8000** ; MySQL reste sur le réseau interne.
 
-| API | Produits | Documentation interactive | Description exportée |
-| --- | --- | --- | --- |
-| Spring Boot | http://localhost:8080/api/products | http://localhost:8080/swagger-ui/index.html | /v3/api-docs |
-| Express | http://localhost:3000/api/products | http://localhost:3000/api-docs | /openapi.json |
-| Laravel | http://localhost:8000/api/products | http://localhost:8000/api/documentation | /docs/api-docs.json |
-
-## Contrat HTTP et sécurité
-
-| Méthode | Route | Réponse |
+| Sous-projet | Technologie | Documentation interactive |
 | --- | --- | --- |
-| GET | `/api/health` | 200 si la connexion SQL répond |
-| GET | `/api/products` | 200, tableau trié par ID |
-| POST | `/api/products` | 201, produit créé |
-| GET | `/api/products/{id}` | 200 / 404 |
-| PUT | `/api/products/{id}` | 200, nom et prix remplacés |
-| PATCH | `/api/products/{id}/price` | 200, seul le prix change |
-| DELETE | `/api/products/{id}` | 204, corps vide |
+| [spring-api](spring-api/) | Java 21, Spring Boot, JPA | http://localhost:8080/swagger-ui/index.html |
+| [express-api](express-api/) | Node.js 22, Express, mysql2 | http://localhost:3000/api-docs |
+| [laravel-api](laravel-api/) | PHP 8.4, Laravel, Eloquent | http://localhost:8000/api/documentation |
+| [sql](sql/) | Schéma et données MySQL 8.4 | Base dédiée `products_db` |
+| [.github/workflows](.github/workflows/) | Tests, build, publication et démonstration | Onglet Actions du dépôt |
 
-Toutes les routes produit demandent `Authorization: Bearer <API_KEY>`. La santé et les interfaces de documentation restent consultables sans clé. Saisir la clé locale dans le bouton d’autorisation Swagger ou dans l’environnement Postman, jamais dans un fichier partagé. Ce mécanisme simple répond à l’exercice du Lab 11 ; il ne remplace pas les rôles et tokens Sanctum du Lab 10.
+Les routes produit exigent `Authorization: Bearer <API_KEY>`. La santé `/api/health` vérifie aussi la connexion SQL. La description du contrat commun figure dans [OpenAPI](openapi/openapi.yaml).
 
-Corps de création / remplacement :
+## 2. Comprendre la CI et la livraison continue
 
-```json
-{"name":"Clavier mécanique","price":79.99}
+La **CI** compile et teste une modification pour détecter les régressions avant livraison. La **livraison continue** prépare un artefact identifié, puis vérifie qu’il fonctionne après installation. Ici, l’artefact est l’image Docker étiquetée par le SHA du commit.
+
+| Élément GitHub Actions | Rôle dans ce dépôt |
+| --- | --- |
+| Événement | Push sur main, pull request ou lancement manuel |
+| Workflow | Fichier YAML définissant l’automatisation |
+| Job | Ensemble d’étapes exécutées sur un runner |
+| Étape | Commande ou action réutilisable |
+| Dépendance `needs` | Empêche la construction avant réussite des trois suites |
+| Artefact | Rapport ou JAR conservé et réutilisé par la même exécution |
+| Cache | Réutilisation des téléchargements ; les tests sont quand même rejoués |
+
+```mermaid
+flowchart TD
+ S["JUnit : Spring"] --> V["Build et vérification HTTP"]
+ E["Jest et ESLint : Express"] --> V
+ L["PHPUnit avec MySQL : Laravel"] --> V
+ V --> P["Publication GHCR avec le SHA"]
+ P --> D["Téléchargement et redéploiement sans build"]
+ D --> H["Tests HTTP et captures après redéploiement"]
 ```
 
-Le nom est obligatoire, limité à 255 caractères, et le prix est positif ou nul avec au maximum deux décimales et 99999999.99. Les erreurs de validation renvoient 400 sous Spring/Express et 422 sous Laravel. Un identifiant absent renvoie 404 ; une clé absente ou invalide renvoie 401. Les requêtes SQL sont paramétrées et les messages d’erreur ne révèlent pas la connexion SQL.
+## 3. Workflows et tests par technologie
 
-## Documentation OpenAPI
+| Workflow commenté | Commandes principales | Résultat et artefact |
+| --- | --- | --- |
+| [spring-ci.yml](.github/workflows/spring-ci.yml) | `mvn -B -f spring-api/pom.xml verify` | JUnit/Surefire et JAR |
+| [express-ci.yml](.github/workflows/express-ci.yml) | `npm ci`, ESLint, `npm run test:junit` dans express-api | Jest XML et HTML |
+| [laravel-ci.yml](.github/workflows/laravel-ci.yml) | Composer, `php artisan test --log-junit results.xml`, audit Composer | PHPUnit XML |
+| [pipeline.yml](.github/workflows/pipeline.yml) | Appel des trois workflows, build, push, pull et tests réels | Rapports de livraison et captures |
 
-`openapi/openapi.yaml` décrit les six opérations produit, leurs corps, schémas, codes de réponse et le mécanisme Bearer. Le contenu JSON des fichiers `.yaml` est du YAML 1.2 valide. Springdoc génère aussi sa description depuis les annotations Java. Express intègre swagger-jsdoc et swagger-ui-express. Laravel utilise L5-Swagger et les attributs OpenAPI des contrôleurs ; le fichier généré est conservé dans `openapi/laravel-generated.json`.
+ESLint est bloquant : une analyse statique échouée empêche le succès du job Express. Les suites couvrent l’authentification, la validation, le CRUD et les erreurs. Les rapports sont conservés même en cas d’échec.
+
+### Base de test et variables
+
+Le job Laravel démarre un service **MySQL 8.4 isolé**. Il fournit explicitement `DB_CONNECTION=mysql`, `DB_HOST=127.0.0.1`, `DB_PORT=3306`, `DB_DATABASE=test_db` et le compte de test. Ces valeurs sont éphémères et distinctes du `.env` de démonstration.
+
+Le fichier PHPUnit propose SQLite en mémoire pour une exécution locale sans variables préexistantes. En CI, les variables MySQL exportées par le job prennent priorité. Les API construites dans Docker sont également testées avec un véritable MySQL dans le Compose.
+
+### Caches et secrets
+
+Maven utilise le cache associé au `pom.xml`, npm celui associé au `package-lock.json` et Composer celui associé au `composer.lock`. Un cache réduit les téléchargements, sans remplacer une validation.
+
+Les jobs de test disposent de `contents: read`. Seul le job Docker reçoit `packages: write`. L’authentification GHCR utilise le `GITHUB_TOKEN` temporaire du job ; aucun PAT n’est versionné. Les clés de démonstration sont générées pour chaque exécution. Les pull requests ne publient pas d’images et ne déploient pas la démonstration.
+
+## 4. Construction, publication et redéploiement
+
+Les [Dockerfiles Spring](spring-api/Dockerfile), [Express](express-api/Dockerfile) et [Laravel](laravel-api/Dockerfile) séparent construction et exécution. Laravel utilise deux cibles : PHP-FPM et nginx.
+
+Le job Docker n’est autorisé qu’après réussite des trois suites, sur main et hors pull request :
+
+1. Construire les quatre images et démarrer les API avec MySQL.
+2. Exécuter le smoke test et les 54 contrôles du contrat HTTP.
+3. Publier les images GHCR portant le SHA exact.
+4. Arrêter les conteneurs, télécharger les images publiées et redémarrer avec `--no-build`.
+5. Rejouer les vérifications HTTP et prendre les captures.
+
+Les tests post-déploiement ne se limitent pas à constater qu’un conteneur est actif : ils vérifient les codes HTTP, la validation, le contenu des produits, les modifications relues et les suppressions.
+
+### Images publiées et preuve
+
+| Image GHCR | Référence |
+| --- | --- |
+| `ghcr.io/medfree2/backend-cicd-lab/spring` | SHA du commit livré |
+| `ghcr.io/medfree2/backend-cicd-lab/express` | Même SHA |
+| `ghcr.io/medfree2/backend-cicd-lab/laravel-php` | Même SHA |
+| `ghcr.io/medfree2/backend-cicd-lab/laravel-nginx` | Même SHA |
+
+La [livraison documentée](docs/VALIDATION_CICD.md) donne les références exactes et les fichiers de preuve. La [validation complémentaire du 4 décembre](docs/verification-http/EXECUTION.md) confirme **54 contrôles réussis après redéploiement GHCR** pour le commit `46ea53293622b220d7d7b56a63b1b16af6d92b7f`.
+
+## 5. Résultats exécutés et commandes de reproduction
+
+| Suite | Résultat vérifié | Rapport livré |
+| --- | --- | --- |
+| JUnit / Spring | 4 tests réussis | [XML natif](docs/rapports/junit/TEST-com.example.product.ProductApiTest.xml) |
+| Jest / Express | 5 tests réussis | [XML](docs/rapports/jest/results.xml), [HTML](docs/rapports/jest/jest-report.html) |
+| PHPUnit / Laravel | 4 tests, 14 assertions réussies | [XML natif](docs/rapports/phpunit/results.xml) |
+| Contrat HTTP post-redéploiement | 54 contrôles, aucun échec | [JSON](docs/verification-http/resultats.json), [XML](docs/verification-http/contrat-http.xml) |
+
+Depuis la racine, après démarrage des services :
 
 ```powershell
-npm ci
-node scripts/validate-openapi.cjs
-```
-
-Les fichiers peuvent être importés dans Postman avec « Importer ». Les collections prêtes à l’emploi figurent dans `postman/` avec un environnement par backend. Renseigner localement `API_KEY` à partir du `.env`. La création enregistre automatiquement l’identifiant réutilisé par les requêtes suivantes.
-
-## Tests
-
-Java : `mvn -B -f spring-api/pom.xml verify`.  
-Express : `npm ci --prefix express-api`, puis `npm run lint --prefix express-api` et `npm run test:junit --prefix express-api`. Jest exécute les tests et produit un rapport XML ainsi qu’un rapport HTML.  
-Laravel : `composer install --working-dir=laravel-api`, copier son `.env.example` vers `.env`, puis depuis `laravel-api`, `php artisan key:generate` et `php artisan test`.
-
-Pour Newman, Node.js 22 est requis sur le poste de lancement. Les API doivent déjà tourner. Sous PowerShell :
-
-```powershell
-npm ci
 $ligne = Get-Content .env | Where-Object { $_ -like "API_KEY=*" }
 $env:API_KEY = $ligne.Substring(8)
-npm run test:api
+python scripts/smoke.py
+python verification/contrat_http.py
 Remove-Item Env:API_KEY
 ```
 
-Newman vérifie santé, refus sans clé, création, liste, consultation, remplacement, modification de prix, suppression et 404 après suppression. Il produit des rapports HTML et JSON dans `results/newman`. La clé est masquée dans les rapports sauvegardés. Le script `scripts/smoke.py` ajoute 18 requêtes HTTP réelles et conserve les réponses sans en-têtes sensibles.
-
-## Docker et diagnostics
-
-Les Dockerfiles utilisent plusieurs étapes, ne copient pas `.env`, les dépendances de développement ni les caches locaux. Spring et Express tournent sans utilisateur root. Laravel sépare FPM et nginx dans deux conteneurs ; la limite mémoire cumulée est de 512 MiB. Les trois API ont des contrôles de santé qui interrogent la base. Les données initiales sont créées par MySQL, pas pendant le build d’image.
+Pour rejouer les suites localement : Maven depuis la racine ; `npm ci --prefix express-api` puis `npm run lint --prefix express-api` et `npm run test:junit --prefix express-api` ; Composer puis PHPUnit depuis `laravel-api`, après préparation de son environnement.
 
 ```powershell
-docker compose logs spring-api
-docker compose logs laravel-php laravel-api
-docker image ls
+docker compose logs --tail 50 spring-api express-api laravel-php laravel-api
 docker compose down
 ```
 
-Les volumes sont conservés par `down`. La suppression volontaire du volume de test avec `down -v` remet le laboratoire à zéro. Ne pas connecter les scripts de mesure ou les tests à une base personnelle. La taille réelle des images est à lire dans `results/images.txt` ; la livraison ne prétend pas atteindre arbitrairement 100 ou 120 Mo.
+`down` conserve le volume. `down -v` efface volontairement les seules données du laboratoire.
 
-## Vérification automatique et preuves
+## 6. DevSecOps, diagnostic et conclusion
 
-Le workflow **Pipeline CI-CD** exécute les tests des trois langages, puis construit et démarre le Compose réel. Il vérifie les endpoints, conserve les rapports, journaux Docker et tailles des images comme artefacts GitHub Actions. La suite Laravel est rejouée sur un service MySQL de test distinct.
+L’audit Composer bloque les avis de sécurité détectés. [Dependabot](.github/dependabot.yml) surveille Maven, npm, Composer et les actions. Les secrets et dépendances locales sont exclus des contextes Docker. Les journaux et rapports sont conservés pour diagnostiquer un échec.
 
-Les preuves de l’exécution livrée, les rapports et les captures figurent dans `docs/`.
+En cas d’échec de test, corriger le rapport concerné avant livraison. En cas d’échec SQL, vérifier les variables et le healthcheck. En cas d’échec GHCR, vérifier les droits du job et la référence SHA. Une capture de workflow ne remplace pas la preuve HTTP du redéploiement.
 
-## Références
+Les prolongements possibles sont un scan d’images, un déploiement canary et un retour arrière contrôlé. Ils ne sont pas présentés comme exécutés. Le déploiement actuel est une **démonstration temporaire sur runner**, pas un hébergement permanent. Un VPS demanderait une cible de déploiement et une gestion dédiée des secrets.
 
-- [Consignes du Lab 13](https://mliaedu.toubkalit.com/student/courses/53/labs/514)
-- [Springdoc](https://springdoc.org/)
-- [L5-Swagger](https://github.com/DarkaOnLine/L5-Swagger)
-- [Démarrage et santé Docker Compose](https://docs.docker.com/compose/how-tos/startup-order/)
-- [Newman](https://github.com/postmanlabs/newman)
+## 7. Correspondance des 22 étapes et des livrables
 
-## Pipeline du Lab 13
+| Étapes | Réalisation et preuve |
+| --- | --- |
+| 1–4 : prérequis, CI/CD, architecture et dépôt | Sections 1–2 de ce README, trois sous-projets et workflow principal |
+| 5–6 : Spring et JUnit | spring-ci.yml et rapport JUnit natif |
+| 7–8 : Express et analyse statique | express-ci.yml, ESLint et rapports Jest |
+| 9–11 : Laravel, MySQL et environnement de test | laravel-ci.yml et section « Base de test et variables » |
+| 12–13 : caches et secrets | Workflows appelables, clés de cache et permissions minimales |
+| 14–16 : images des trois technologies | Dockerfiles des trois sous-projets |
+| 17–18 : build et GHCR | Jobs de construction et publication dans pipeline.yml |
+| 19–20 : livraison et smoke tests | Pull, redémarrage sans build, réponses HTTP et 54 contrôles |
+| 21–22 : DevSecOps, approfondissement et conclusion | Section 6, audit Composer, Dependabot et limites explicites |
 
-Les fichiers YAML contiennent des commentaires expliquant les tests, les caches, les permissions et la publication. Trois workflows appelables distincts : `spring-ci.yml`, `express-ci.yml`, `laravel-ci.yml`. Le workflow `pipeline.yml` les appelle en parallèle et exige leur réussite à tous avant le job Docker. Les rapports JUnit, Jest et PHPUnit sont conservés même en cas d’échec. ESLint bloque une livraison si le code Express est invalide. Maven, npm et Composer utilisent des caches basés sur leurs fichiers de dépendances.
-
-Le job Docker construit les images, les démarre avec MySQL, puis vérifie les trois API. Il publie ensuite quatre images GHCR étiquetées avec le SHA exact du commit : Spring, Express, Laravel PHP-FPM et Laravel nginx. Il arrête les services, récupère les images publiées, les redémarre sans build et rejoue les tests HTTP. Une simple commande `echo` n’est pas présentée comme un déploiement.
-
-Les permissions sont limitées à `contents: read` pour les tests ; seul le job de publication reçoit `packages: write`. Les pull requests ne publient ni ne déploient d’images. Aucun PAT ni mot de passe de registre n’est nécessaire : le workflow utilise le GITHUB_TOKEN temporaire du job. Les paramètres MySQL et API de démonstration sont générés par exécution, sans impression des secrets.
-
-La démonstration tourne sur le runner GitHub Actions et est supprimée après les vérifications. Elle ne constitue pas un site hébergé en permanence. Pour un VPS réel, ajouter un environnement GitHub protégé, les secrets de destination et une étape de déploiement adaptée. Aucun serveur externe existant n’est modifié.
-
-Les bonus canary, Trivy et notification Slack sont des prolongements du support, non requis par la grille. Aucun message Slack n’est envoyé. Dependabot est configuré pour Maven, npm, Composer et GitHub Actions.
-
-[Consignes du Lab 13](https://mliaedu.toubkalit.com/student/courses/53/labs/514).
-
-## Livraison vérifiée
-
-Le [pipeline complet a réussi](docs/VALIDATION_CICD.md) : trois suites de tests, quatre images publiées dans GHCR et déploiement de démonstration vérifié par HTTP. La démonstration est temporaire sur GitHub Actions.
-
-Rapports livrés : [JUnit](docs/rapports/junit/TEST-com.example.product.ProductApiTest.xml), [Jest XML](docs/rapports/jest/results.xml), [Jest HTML](docs/rapports/jest/jest-report.html) et [PHPUnit](docs/rapports/phpunit/results.xml).
+Le [rapport complet](RAPPORT.md) et la [provenance des projets](docs/PROVENANCE.md) complètent ce README.
 
 ## Captures après exécution
 
