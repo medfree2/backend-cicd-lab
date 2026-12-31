@@ -23,7 +23,7 @@
     "eslint": "^9.39.0",
     "jest": "30.5.2",
     "jest-junit": "17.0.0",
-    "jest-html-reporter": "4.4.3"
+    "jest-html-reporter": "4.4.4"
   },
   "jest": {
     "testEnvironment": "node",
